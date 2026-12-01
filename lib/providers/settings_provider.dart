@@ -17,6 +17,7 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
     return const SettingsStateModel(
       displayBatteryIndicator: true,
       isHorizontal: false,
+      wakelockOnClock: false,
       youtubeCookie: '',
     );
   }
@@ -29,6 +30,12 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
 
   Future<void> updateHorizontalPreference(bool isHorizontal) async {
     state = state.copyWith(isHorizontal: isHorizontal);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString('global_settings', jsonEncode(state.toJson()));
+  }
+
+  Future<void> updateWakelockPreference(bool enabled) async {
+    state = state.copyWith(wakelockOnClock: enabled);
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setString('global_settings', jsonEncode(state.toJson()));
   }
