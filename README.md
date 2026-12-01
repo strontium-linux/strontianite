@@ -65,6 +65,14 @@ flutter build --release linux # Build for Linux
 flutter build --release apk # Build for Android
 ```
 
+## Credits
+
+This project would not have been possible without other open-source projects.
+
+Thanks to the Flutter team for making this possible. Without other packages like the [material_3_expressive](https://pub.dev/package/material_3_expressive) and [just_audio](https://pub.dev/packages/just_audio), this project would not have been where it is today.
+
+Wallpapers are sourced from KDE and [nekos.best](https://nekos.best). Other wallpapers come from myself and Whyfle.
+
 ## License
 
 Strontianite is licensed under the [Apache 2.0 License](/LICENSE) like our other projects.
