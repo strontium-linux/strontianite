@@ -1,5 +1,6 @@
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:strontianite/handlers/apps_handler.dart';
 import 'package:strontianite/models/installed_app_model.dart';
 import 'package:universal_image/universal_image.dart';
@@ -11,10 +12,12 @@ class LaunchpadPane extends StatefulWidget {
   State<LaunchpadPane> createState() => _LaunchpadPaneState();
 }
 
-class _LaunchpadPaneState extends State<LaunchpadPane> {
+class _LaunchpadPaneState extends State<LaunchpadPane>
+    with AutomaticKeepAliveClientMixin {
   List<InstalledAppModel> _installedApps = [];
   final _controller = SearchController();
   List<InstalledAppModel> _filteredApps = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -24,6 +27,7 @@ class _LaunchpadPaneState extends State<LaunchpadPane> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -93,42 +97,58 @@ class _LaunchpadPaneState extends State<LaunchpadPane> {
             },
           ),
           Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 128,
-                mainAxisExtent: 128,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
+            child: Skeletonizer(
+              enabled: _isLoading,
+              effect: ShimmerEffect(),
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 128,
+                  mainAxisExtent: 128,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                ),
+                itemCount: _isLoading ? 16 : _filteredApps.length,
+                itemBuilder: (context, index) {
+                  final app = _isLoading ? null : _filteredApps[index];
+
+                  if (app == null) {
+                    return _buildAppIcon(
+                      'System App',
+                      const Icon(M3EIcons.apps_rounded),
+                      () {},
+                    );
+                  }
+
+                  if (app.linuxIcon != null) {
+                    return _buildAppIcon(
+                      app.name,
+                      UniversalImage(app.linuxIcon!),
+                      app.launch,
+                    );
+                  } else if (app.androidIcon != null) {
+                    return _buildAppIcon(
+                      app.name,
+                      Image.memory(app.androidIcon!),
+                      app.launch,
+                    );
+                  } else {
+                    return _buildAppIcon(
+                      app.name,
+                      const Icon(M3EIcons.apps_rounded),
+                      app.launch,
+                    );
+                  }
+                },
               ),
-              itemCount: _filteredApps.length,
-              itemBuilder: (context, index) {
-                final app = _filteredApps[index];
-                if (app.linuxIcon != null) {
-                  return _buildAppIcon(
-                    app.name,
-                    UniversalImage(app.linuxIcon!),
-                    app.launch,
-                  );
-                } else if (app.androidIcon != null) {
-                  return _buildAppIcon(
-                    app.name,
-                    Image.memory(app.androidIcon!),
-                    app.launch,
-                  );
-                } else {
-                  return _buildAppIcon(
-                    app.name,
-                    const Icon(M3EIcons.apps_rounded),
-                    app.launch,
-                  );
-                }
-              },
             ),
           ),
         ],
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 
   Widget _buildAppIcon(String name, Widget icon, Function launch) {
     return SizedBox(
@@ -167,10 +187,14 @@ class _LaunchpadPaneState extends State<LaunchpadPane> {
   }
 
   Future<void> _getInstalledApps() async {
+    setState(() {
+      _isLoading = true;
+    });
     final apps = await AppsHandler.getInstalledApps();
     setState(() {
       _installedApps = apps;
       _filteredApps = _installedApps;
+      _isLoading = false;
     });
   }
 }
