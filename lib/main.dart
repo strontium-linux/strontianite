@@ -1,5 +1,4 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import 'package:strontianite/handlers/wallpapers_handler.dart';
 import 'package:strontianite/providers/settings_provider.dart';
 import 'package:strontianite/utils/ytm_utils.dart';
 import 'package:strontianite/views/desktop.dart';
+import 'package:hexcolor/hexcolor.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError();
@@ -67,9 +67,7 @@ class _MainAppState extends State<MainApp> {
   @override
   void initState() {
     super.initState();
-    themeColor.value =
-        container.read(settingsProvider).themeColor.toColor() ??
-        Color(0xFF00A1BC);
+    themeColor.value = HexColor(container.read(settingsProvider).themeColor);
   }
 
   @override
