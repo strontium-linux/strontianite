@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,8 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
 late ProviderContainer container;
 
 late MyAudioHandler audioHandler;
+
+final themeColor = ValueNotifier<Color>(Colors.blue);
 
 void main() async {
   ScaledWidgetsFlutterBinding.ensureInitialized(
@@ -62,16 +65,29 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   @override
+  void initState() {
+    super.initState();
+    themeColor.value =
+        container.read(settingsProvider).themeColor.toColor() ??
+        Color(0xFF00A1BC);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return M3EMaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Strontianite',
-      data: M3EThemeData(colorScheme: .fromSeed(Color(0xFF00A1BC))),
-      fontFamily: 'Google Sans Flex',
-      autoTheming: true,
-      dynamicColoring: true,
-      drawUnderSystemBars: true,
-      home: SafeArea(child: Scaffold(body: Desktop())),
+    return ValueListenableBuilder(
+      valueListenable: themeColor,
+      builder: (context, value, child) {
+        return M3EMaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Strontianite',
+          data: M3EThemeData(colorScheme: .fromSeed(value)),
+          fontFamily: 'Google Sans Flex',
+          autoTheming: true,
+          dynamicColoring: false,
+          drawUnderSystemBars: true,
+          home: SafeArea(child: Scaffold(body: Desktop())),
+        );
+      },
     );
   }
 
@@ -79,6 +95,7 @@ class _MainAppState extends State<MainApp> {
   void dispose() {
     audioHandler.stop();
     YtmUtils.dispose();
+    themeColor.dispose();
     super.dispose();
   }
 }

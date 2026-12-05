@@ -124,94 +124,97 @@ class _MediaPaneState extends State<MediaPane> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 12,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            spacing: 16,
-            children: [
-              _buildImage(),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    SizedBox(
-                      height: 32,
-                      child: Marquee(
-                        text: (_noMedia || _mediaInfo?.title == null)
-                            ? 'No media'
-                            : _mediaInfo!.title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                          fontVariations: [FontVariation('ROND', 100)],
-                          fontSize: 24,
+    return DecoratedBox(
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 12,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 16,
+              children: [
+                _buildImage(),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      SizedBox(
+                        height: 32,
+                        child: Marquee(
+                          text: (_noMedia || _mediaInfo?.title == null)
+                              ? 'No media'
+                              : _mediaInfo!.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                            fontVariations: [FontVariation('ROND', 100)],
+                            fontSize: 24,
+                          ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          scrollAxis: Axis.horizontal,
+                          blankSpace: 48,
                         ),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        scrollAxis: Axis.horizontal,
-                        blankSpace: 48,
                       ),
-                    ),
-                    Text(
-                      _mediaInfo?.artist ?? 'Unknown Artist',
-                      style: TextStyle(fontSize: 12),
-                      textAlign: TextAlign.left,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SliderTheme(
-                      data: SliderThemeData(
-                        showValueIndicator: ShowValueIndicator.onDrag,
+                      Text(
+                        _mediaInfo?.artist ?? 'Unknown Artist',
+                        style: TextStyle(fontSize: 12),
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      child: M3ESlider(
-                        value: _sliderValue,
-                        label:
-                            '${(_displayPosition * 0.000001).round().toString()}s',
-                        enabled: !_noMedia && Platform.isLinux,
-                        onChanged: (value) {
-                          setState(() {
-                            _seekPosition = (value * _length).round();
-                          });
-                        },
-                        onChangeEnd: (value) async {
-                          debugPrint(
-                            'Change end, current position: $_anchorPosition',
-                          );
-                          debugPrint('Max position: $_length');
-                          final target = (value * _length).round();
-                          setState(() {
-                            _reanchor(target);
-                            _seekPosition = null;
-                            _ignorePositionUntil = DateTime.now().add(
-                              const Duration(seconds: 3),
+                      SliderTheme(
+                        data: SliderThemeData(
+                          showValueIndicator: ShowValueIndicator.onDrag,
+                        ),
+                        child: M3ESlider(
+                          value: _sliderValue,
+                          label:
+                              '${(_displayPosition * 0.000001).round().toString()}s',
+                          enabled: !_noMedia && Platform.isLinux,
+                          onChanged: (value) {
+                            setState(() {
+                              _seekPosition = (value * _length).round();
+                            });
+                          },
+                          onChangeEnd: (value) async {
+                            debugPrint(
+                              'Change end, current position: $_anchorPosition',
                             );
-                          });
-                          // IMPORTANT: playerctl wrapper passes us to playerctl which takes seconds
-                          await MediaUtils.seekTo(target ~/ 1000000);
-                        },
+                            debugPrint('Max position: $_length');
+                            final target = (value * _length).round();
+                            setState(() {
+                              _reanchor(target);
+                              _seekPosition = null;
+                              _ignorePositionUntil = DateTime.now().add(
+                                const Duration(seconds: 3),
+                              );
+                            });
+                            // IMPORTANT: playerctl wrapper passes us to playerctl which takes seconds
+                            await MediaUtils.seekTo(target ~/ 1000000);
+                          },
+                        ),
                       ),
-                    ),
-                    Text(_elapsed, style: TextStyle(fontSize: 11)),
-                  ],
+                      Text(_elapsed, style: TextStyle(fontSize: 11)),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            spacing: 16,
-            children: _buildControlButtons(),
-          ),
-        ],
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 16,
+              children: _buildControlButtons(),
+            ),
+          ],
+        ),
       ),
     );
   }

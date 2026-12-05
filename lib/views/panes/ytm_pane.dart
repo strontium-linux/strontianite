@@ -42,118 +42,138 @@ class _YtmPaneState extends State<YtmPane> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          SearchAnchor(
-            searchController: _controller,
-            builder: (context, controller) {
-              return SearchBar(
-                controller: controller,
-                padding: const WidgetStatePropertyAll<EdgeInsets>(
-                  EdgeInsets.symmetric(horizontal: 16),
-                ),
-                onTap: () {
-                  controller.openView();
-                },
-                onChanged: (_) {
-                  controller.openView();
-                },
-                leading: const Icon(M3EIcons.search_rounded),
-                hintText: 'Search songs on YouTube Music',
-                trailing: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => YtmSettings()),
-                      );
-                    },
-                    icon: const Icon(M3EIcons.settings_rounded),
+    return DecoratedBox(
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            SearchAnchor(
+              searchController: _controller,
+              builder: (context, controller) {
+                return SearchBar(
+                  controller: controller,
+                  padding: const WidgetStatePropertyAll<EdgeInsets>(
+                    EdgeInsets.symmetric(horizontal: 16),
                   ),
-                ],
-              );
-            },
-            suggestionsBuilder: ((context, controller) async {
-              return (await YtmUtils.getSuggestions(controller.text)).map((r) {
-                return ListTile(
-                  title: Text(r),
                   onTap: () {
-                    _search(r);
-                    controller.closeView(r);
+                    controller.openView();
                   },
-                );
-              });
-            }),
-            viewOnSubmitted: (value) {
-              debugPrint('On submitted: $value');
-              _search(value);
-              _controller.closeView(value);
-            },
-          ),
-          Expanded(
-            child: _content.isEmpty && !_isResultsLoading
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    spacing: 16,
-                    children: [
-                      const Icon(M3EIcons.search_rounded),
-                      const Text('Start searching for your favourite songs'),
-                    ],
-                  )
-                : Skeletonizer(
-                    enabled: _isResultsLoading,
-                    effect: ShimmerEffect(),
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _isResultsLoading ? 4 : _content.length,
-                      itemBuilder: (context, i) {
-                        final c = _isResultsLoading ? null : _content[i];
-                        return ListTile(
-                          leading: M3EContainer.circle(
-                            width: 40,
-                            height: 40,
-                            child: ClipOval(
-                              child: SizedBox.square(
-                                dimension: 40,
-                                child: c != null
-                                    ? Image.network(
-                                        c.thumbnails.mediumResUrl,
-                                        fit: BoxFit.cover,
-                                      )
-                                    : const Icon(M3EIcons.music_note_rounded),
-                              ),
-                            ),
+                  onChanged: (_) {
+                    controller.openView();
+                  },
+                  leading: const Icon(M3EIcons.search_rounded),
+                  hintText: 'Search songs on YouTube Music',
+                  trailing: [
+                    IconButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => YtmSettings(),
                           ),
-                          title: Text(c?.title ?? 'Cool Song Title'),
-                          subtitle: Text(
-                            c?.author ?? 'Author 1, Author 2 & Author 3',
-                          ),
-                          onTap: () {
-                            if (c == null) return;
-                            YtmUtils.play(
-                              c.id.toString(),
-                              _nowPlaying.playTrigger,
-                              (isLoading) {
-                                if (mounted) {
-                                  setState(() {
-                                    _loadTrigger.value = isLoading;
-                                  });
-                                }
-                              },
-                            );
-                          },
                         );
                       },
+                      icon: const Icon(M3EIcons.settings_rounded),
                     ),
-                  ),
-          ),
-          _nowPlaying,
-        ],
+                  ],
+                );
+              },
+              suggestionsBuilder: ((context, controller) async {
+                return (await YtmUtils.getSuggestions(controller.text)).map((
+                  r,
+                ) {
+                  return ListTile(
+                    title: Text(r),
+                    onTap: () {
+                      _search(r);
+                      controller.closeView(r);
+                    },
+                  );
+                });
+              }),
+              viewOnSubmitted: (value) {
+                debugPrint('On submitted: $value');
+                _search(value);
+                _controller.closeView(value);
+              },
+            ),
+            Expanded(
+              child: _content.isEmpty && !_isResultsLoading
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      spacing: 16,
+                      children: [
+                        const Icon(M3EIcons.search_rounded),
+                        const Text('Start searching for your favourite songs'),
+                      ],
+                    )
+                  : Skeletonizer(
+                      enabled: _isResultsLoading,
+                      effect: ShimmerEffect(),
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        itemCount: _isResultsLoading ? 4 : _content.length,
+                        itemBuilder: (context, i) {
+                          final c = _isResultsLoading ? null : _content[i];
+                          return Material(
+                            color: Colors.transparent,
+                            child: ListTile(
+                              leading: M3EContainer.circle(
+                                width: 40,
+                                height: 40,
+                                child: ClipOval(
+                                  child: SizedBox.square(
+                                    dimension: 40,
+                                    child: c != null
+                                        ? Image.network(
+                                            c.thumbnails.mediumResUrl,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : const Icon(
+                                            M3EIcons.music_note_rounded,
+                                          ),
+                                  ),
+                                ),
+                              ),
+                              title: Text(c?.title ?? 'Cool Song Title'),
+                              subtitle: Text(
+                                c?.author ?? 'Author 1, Author 2 & Author 3',
+                              ),
+                              onTap: () {
+                                if (c == null) return;
+                                YtmUtils.play(
+                                  c.id.toString(),
+                                  _nowPlaying.playTrigger,
+                                  (isLoading) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _loadTrigger.value = isLoading;
+                                      });
+                                    }
+                                  },
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+            ),
+            _nowPlaying,
+          ],
+        ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _playTrigger.dispose();
+    _loadTrigger.dispose();
+    super.dispose();
   }
 
   @override

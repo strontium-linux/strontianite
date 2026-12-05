@@ -7,6 +7,7 @@ class SettingsStateModel {
     required this.homeAssistantAddress,
     required this.homeAssistantToken,
     required this.uiScale,
+    required this.themeColor,
   });
 
   final bool displayBatteryIndicator;
@@ -16,6 +17,7 @@ class SettingsStateModel {
   final String homeAssistantAddress;
   final String homeAssistantToken;
   final int uiScale;
+  final String themeColor;
 
   Map<String, dynamic> toJson() {
     return {
@@ -25,6 +27,7 @@ class SettingsStateModel {
       'homeAssistantAddress': homeAssistantAddress,
       'homeAssistantToken': homeAssistantToken,
       'uiScale': uiScale,
+      'themeColor': themeColor,
     };
   }
 
@@ -37,6 +40,7 @@ class SettingsStateModel {
       homeAssistantAddress: json['homeAssistantAddress'] ?? '',
       homeAssistantToken: json['homeAssistantToken'] ?? '',
       uiScale: json['uiScale'] ?? 600,
+      themeColor: json['themeColor'] ?? '#FF00BC',
     );
   }
 
@@ -48,6 +52,7 @@ class SettingsStateModel {
     String? homeAssistantAddress,
     String? homeAssistantToken,
     int? uiScale,
+    String? themeColor,
   }) {
     return SettingsStateModel(
       displayBatteryIndicator:
@@ -58,6 +63,7 @@ class SettingsStateModel {
       homeAssistantAddress: homeAssistantAddress ?? this.homeAssistantAddress,
       homeAssistantToken: homeAssistantToken ?? this.homeAssistantToken,
       uiScale: uiScale ?? this.uiScale,
+      themeColor: themeColor ?? this.themeColor,
     );
   }
 }

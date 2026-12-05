@@ -8,6 +8,9 @@ class HomeAssistantPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text('Home Assistant');
+    return DecoratedBox(
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
+      child: const Text('Home Assistant'),
+    );
   }
 }

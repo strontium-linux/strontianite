@@ -22,6 +22,7 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
       homeAssistantAddress: '',
       homeAssistantToken: '',
       uiScale: 600,
+      themeColor: '#FF00BC',
     );
   }
 
@@ -63,6 +64,12 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
 
   Future<void> updateUiScale(int scale) async {
     state = state.copyWith(uiScale: scale);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString('global_settings', jsonEncode(state.toJson()));
+  }
+
+  Future<void> updateThemeColor(String color) async {
+    state = state.copyWith(themeColor: color);
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setString('global_settings', jsonEncode(state.toJson()));
   }
