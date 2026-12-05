@@ -22,7 +22,6 @@ dependencies:
   flatpak_dart: ^0.3.0
   flutter:
     sdk: flutter
-  flutter_colorpicker: ^1.1.0
   flutter_html: ^3.0.0
   flutter_m3shapes_extended: ^1.2.1
   flutter_media_controller: ^1.0.3
