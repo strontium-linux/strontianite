@@ -9,12 +9,42 @@ import 'package:strontianite/providers/wallpapers_provider.dart';
 import 'package:strontianite/views/battery_indicator.dart';
 import 'package:strontianite/views/clock.dart';
 import 'package:strontianite/views/clock_editor.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
-class ClockPane extends ConsumerWidget {
+class ClockPane extends ConsumerStatefulWidget {
   const ClockPane({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ClockPane> createState() => _ClockPaneState();
+}
+
+class _ClockPaneState extends ConsumerState<ClockPane> {
+  @override
+  void initState() {
+    super.initState();
+    
+    final enabled = ref.read(
+      settingsProvider.select((state) => state.wakelockOnClock)
+    );
+
+    WakelockPlus.toggle(enable: enabled);
+
+    ref.listenManual(
+      settingsProvider.select((state) => state.wakelockOnClock),
+      (_, now) {
+        WakelockPlus.toggle(enable: now);
+      }
+    );
+  }
+
+  @override
+  void dispose() {
+    WakelockPlus.disable();
+    super.dispose();
+  }
+  
+  @override
+  Widget build(BuildContext context) {
     final clockType = ref.watch(clockTypeProvider);
     final displayBatteryIndicator = ref.watch(
       settingsProvider.select((state) => state.displayBatteryIndicator),

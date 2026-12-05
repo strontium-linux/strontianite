@@ -22,6 +22,9 @@ class _ClockEditorState extends ConsumerState<ClockEditor> {
     final isHorizontal = ref.watch(
       settingsProvider.select((state) => state.isHorizontal),
     );
+    final wakelockOnClock = ref.watch(
+      settingsProvider.select((state) => state.wakelockOnClock)
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -87,6 +90,18 @@ class _ClockEditorState extends ConsumerState<ClockEditor> {
                     ref
                         .read(settingsProvider.notifier)
                         .updateHorizontalPreference(value);
+                  },
+                ),
+                SwitchListTile(
+                  value: wakelockOnClock,
+                  title: const Text('Wakelock on clock face'),
+                  subtitle: const Text(
+                    'Prevent screen from dimming or turning off on clock face'
+                  ),
+                  onChanged: (value) {
+                    ref
+                        .read(settingsProvider.notifier)
+                        .updateWakelockPreference(value);
                   },
                 ),
               ],
