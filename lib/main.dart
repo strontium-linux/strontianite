@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strontianite/handlers/alarms_handler.dart';
 import 'package:strontianite/handlers/audio_handler.dart';
 import 'package:strontianite/handlers/wallpapers_handler.dart';
+import 'package:strontianite/providers/settings_provider.dart';
 import 'package:strontianite/utils/ytm_utils.dart';
 import 'package:strontianite/views/desktop.dart';
 
@@ -22,7 +23,7 @@ late MyAudioHandler audioHandler;
 void main() async {
   ScaledWidgetsFlutterBinding.ensureInitialized(
     scaleFactor: (size) {
-      const double scale = 600;
+      final scale = container.read(settingsProvider).uiScale;
       return size.width / scale;
     },
   );

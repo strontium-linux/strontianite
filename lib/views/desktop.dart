@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:strontianite/handlers/alarms_handler.dart';
 import 'package:strontianite/main.dart';
@@ -6,6 +8,7 @@ import 'package:strontianite/views/alarm_ringing.dart';
 import 'package:strontianite/views/panel.dart';
 import 'package:strontianite/views/panes/alarms_pane.dart';
 import 'package:strontianite/views/panes/clock_pane.dart';
+import 'package:strontianite/views/panes/home_assistant_pane.dart';
 import 'package:strontianite/views/panes/launchpad_pane.dart';
 import 'package:strontianite/views/panes/market_pane.dart';
 import 'package:strontianite/views/panes/media_pane.dart';
@@ -26,7 +29,8 @@ class _DesktopState extends State<Desktop> {
     AlarmsPane(),
     YtmPane(),
     LaunchpadPane(),
-    MarketPane(),
+    if (Platform.isLinux) MarketPane(),
+    HomeAssistantPane(),
     QuickSettingsPane(),
   ];
   late PageController _pageController;

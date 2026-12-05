@@ -18,6 +18,9 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
       displayBatteryIndicator: true,
       isHorizontal: false,
       youtubeCookie: '',
+      homeAssistantAddress: '',
+      homeAssistantToken: '',
+      uiScale: 600,
     );
   }
 
@@ -35,6 +38,24 @@ class _SettingsNotifier extends Notifier<SettingsStateModel> {
 
   Future<void> updateYoutubeCookie(String youtubeCookie) async {
     state = state.copyWith(youtubeCookie: youtubeCookie);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString('global_settings', jsonEncode(state.toJson()));
+  }
+
+  Future<void> updateHomeAssistantAddress(String address) async {
+    state = state.copyWith(homeAssistantAddress: address);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString('global_settings', jsonEncode(state.toJson()));
+  }
+
+  Future<void> updateHomeAssistantToken(String token) async {
+    state = state.copyWith(homeAssistantToken: token);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString('global_settings', jsonEncode(state.toJson()));
+  }
+
+  Future<void> updateUiScale(int scale) async {
+    state = state.copyWith(uiScale: scale);
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setString('global_settings', jsonEncode(state.toJson()));
   }

@@ -80,10 +80,17 @@ class Panel extends StatelessWidget {
               },
             ),
             AppIcon(
+              name: 'Home Assistant',
+              icon: M3EIcons.home_rounded,
+              exec: () {
+                switchPane(6);
+              },
+            ),
+            AppIcon(
               name: 'Quick Settings',
               icon: M3EIcons.settings_rounded,
               exec: () {
-                switchPane(6);
+                switchPane(7);
               },
             ),
           ],

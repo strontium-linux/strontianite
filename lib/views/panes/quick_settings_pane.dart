@@ -1,13 +1,43 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scaled_app/scaled_app.dart';
+import 'package:strontianite/providers/settings_provider.dart';
 
-class QuickSettingsPane extends StatelessWidget {
+class QuickSettingsPane extends ConsumerStatefulWidget {
   const QuickSettingsPane({super.key});
 
   @override
+  ConsumerState<QuickSettingsPane> createState() => _QuickSettingsPaneState();
+}
+
+class _QuickSettingsPaneState extends ConsumerState<QuickSettingsPane> {
+  final _textController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final settings = ref.watch(settingsProvider);
+    _textController.text = settings.uiScale.toString();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: 16,
+        children: [_buildPowerOptions(), _buildScaleSetting()],
+      ),
+    );
+  }
+
+  Widget _buildPowerOptions() {
     return Platform.isLinux
         ? Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -68,6 +98,33 @@ class QuickSettingsPane extends StatelessWidget {
           tooltip: label,
         ),
       ],
+    );
+  }
+
+  Widget _buildScaleSetting() {
+    return FractionallySizedBox(
+      widthFactor: 0.5,
+      child: M3ETextField(
+        controller: _textController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        trailing: const Text('%'),
+        label: 'UI scale',
+        onTapOutside: (event) {
+          try {
+            ref
+                .read(settingsProvider.notifier)
+                .updateUiScale(int.parse(_textController.text));
+            ScaledWidgetsFlutterBinding.instance.scaleFactor = (size) {
+              return size.width / int.parse(_textController.text);
+            };
+          } catch (e) {
+            debugPrint(e.toString());
+          } finally {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+        },
+      ),
     );
   }
 }
