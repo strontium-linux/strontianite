@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:m3e_seekbar/seekbar/seekbar.dart';
 import 'package:marquee/marquee.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -169,37 +170,32 @@ class _MediaPaneState extends State<MediaPane> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      SliderTheme(
-                        data: SliderThemeData(
-                          showValueIndicator: ShowValueIndicator.onDrag,
-                        ),
-                        child: M3ESlider(
-                          value: _sliderValue,
-                          label:
-                              '${(_displayPosition * 0.000001).round().toString()}s',
-                          enabled: !_noMedia && Platform.isLinux,
-                          onChanged: (value) {
-                            setState(() {
-                              _seekPosition = (value * _length).round();
-                            });
-                          },
-                          onChangeEnd: (value) async {
-                            debugPrint(
-                              'Change end, current position: $_anchorPosition',
+                      M3EWavySeekbar(
+                        value: _sliderValue,
+                        handleShape: M3ESeekbarHandleShape.rectangle,
+                        enabled: !_noMedia && Platform.isLinux,
+                        isPlaying: _isPlaying,
+                        onChanged: (value) {
+                          setState(() {
+                            _seekPosition = (value * _length).round();
+                          });
+                        },
+                        onChangeEnd: (value) async {
+                          debugPrint(
+                            'Change end, current position: $_anchorPosition',
+                          );
+                          debugPrint('Max position: $_length');
+                          final target = (value * _length).round();
+                          setState(() {
+                            _reanchor(target);
+                            _seekPosition = null;
+                            _ignorePositionUntil = DateTime.now().add(
+                              const Duration(seconds: 3),
                             );
-                            debugPrint('Max position: $_length');
-                            final target = (value * _length).round();
-                            setState(() {
-                              _reanchor(target);
-                              _seekPosition = null;
-                              _ignorePositionUntil = DateTime.now().add(
-                                const Duration(seconds: 3),
-                              );
-                            });
-                            // IMPORTANT: playerctl wrapper passes us to playerctl which takes seconds
-                            await MediaUtils.seekTo(target ~/ 1000000);
-                          },
-                        ),
+                          });
+                          // IMPORTANT: playerctl wrapper passes us to playerctl which takes seconds
+                          await MediaUtils.seekTo(target ~/ 1000000);
+                        },
                       ),
                       Text(_elapsed, style: TextStyle(fontSize: 11)),
                     ],

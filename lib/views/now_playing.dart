@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:faded_scrollable/faded_scrollable.dart';
 import 'package:flutter_m3shapes_extended/flutter_m3shapes_extended.dart';
+import 'package:m3e_seekbar/m3e_seekbar.dart';
 import 'package:marquee/marquee.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,11 +36,6 @@ class _NowPlayingState extends State<NowPlaying> {
   final _lyricsScrollController = ItemScrollController();
   BuildContext? _activeContext;
   double _viewportHeight = 0;
-
-  String get _sliderLabel {
-    final duration = YtmUtils.getDurationFromPercentage(_sliderValue.value);
-    return '${duration.inSeconds}s';
-  }
 
   List<SyncedLyricsModel>? _syncedLyrics;
 
@@ -463,25 +459,30 @@ class _NowPlayingState extends State<NowPlaying> {
   }
 
   Widget _buildSlider() {
-    return SliderTheme(
-      data: SliderThemeData(showValueIndicator: ShowValueIndicator.onDrag),
-      child: ValueListenableBuilder(
-        valueListenable: _sliderValue,
-        builder: (context, value, child) {
-          return M3ESlider(
-            value: value,
-            label: _sliderLabel,
-            onChanged: (value) {
-              _isSeeking = true;
-              _sliderValue.value = value;
-            },
-            onChangeEnd: (value) async {
-              await YtmUtils.seekTo(value);
-              _isSeeking = false;
-            },
-          );
-        },
-      ),
+    return ValueListenableBuilder(
+      valueListenable: _isPlaying,
+      builder: (context, playing, child) {
+        return ValueListenableBuilder(
+          valueListenable: _sliderValue,
+          builder: (context, value, child) {
+            return M3EWavySeekbar(
+              value: value.isNaN ? 0 : value,
+              handleShape: M3ESeekbarHandleShape.rectangle,
+              isPlaying: playing,
+              onChangeStart: (value) {
+                _isSeeking = true;
+              },
+              onChanged: (value) {
+                _sliderValue.value = value;
+              },
+              onChangeEnd: (value) async {
+                await YtmUtils.seekTo(value);
+                _isSeeking = false;
+              },
+            );
+          },
+        );
+      },
     );
   }
 
