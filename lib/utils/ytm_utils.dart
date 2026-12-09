@@ -155,12 +155,7 @@ class YtmUtils {
 
       final related = _related;
       if (related != null) {
-        try {
-          final preload = await _preloadNextSong(related);
-          if (_id == id) _nextPlayingPreload = preload;
-        } catch (e) {
-          debugPrint('Failed to fetch preload: $e');
-        }
+        _lazyPreload(related, id);
       }
 
       return true;
@@ -169,6 +164,15 @@ class YtmUtils {
       return false;
     } finally {
       onLoaded(false);
+    }
+  }
+
+  static Future<void> _lazyPreload(String related, String id) async {
+    try {
+      final preload = await _preloadNextSong(related);
+      if (_id == id) _nextPlayingPreload = preload;
+    } catch (e) {
+      debugPrint('Failed to fetch preload: $e');
     }
   }
 
