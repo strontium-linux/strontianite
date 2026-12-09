@@ -87,7 +87,7 @@ class Panel extends StatelessWidget {
               },
             ),
             AppIcon(
-              name: 'Quick Settings',
+              name: 'Settings',
               icon: M3EIcons.settings_rounded,
               exec: () {
                 switchPane(7);

@@ -12,7 +12,7 @@ import 'package:strontianite/views/panes/home_assistant_pane.dart';
 import 'package:strontianite/views/panes/launchpad_pane.dart';
 import 'package:strontianite/views/panes/market_pane.dart';
 import 'package:strontianite/views/panes/media_pane.dart';
-import 'package:strontianite/views/panes/quick_settings_pane.dart';
+import 'package:strontianite/views/panes/settings_pane.dart';
 import 'package:strontianite/views/panes/ytm_pane.dart';
 
 class Desktop extends StatefulWidget {
@@ -31,7 +31,7 @@ class _DesktopState extends State<Desktop> {
     LaunchpadPane(),
     if (Platform.isLinux) MarketPane(),
     HomeAssistantPane(),
-    QuickSettingsPane(),
+    SettingsPane(),
   ];
   late PageController _pageController;
 
