@@ -30,6 +30,11 @@ class _SakaTriggerState extends State<SakaTrigger> {
           _onScreenText = text;
         });
       },
+      () {
+        if (mounted) {
+          Navigator.pop(context);
+        }
+      },
     );
   }
 

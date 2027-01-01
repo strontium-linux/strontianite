@@ -2,7 +2,6 @@ import 'package:flutter_m3shapes_extended/flutter_m3shapes_extended.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:strontianite/models/play_model.dart';
 import 'package:strontianite/utils/ytm_utils.dart';
 import 'package:strontianite/views/now_playing.dart';
 import 'package:strontianite/views/ytm_settings.dart';

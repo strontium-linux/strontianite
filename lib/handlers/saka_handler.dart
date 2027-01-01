@@ -9,6 +9,7 @@ class SakaHandler {
     Function(String text) onListening,
     Function(String text) onPrompt,
     Function(String text) onResponse,
+    Function() onFinished,
   ) async {
     try {
       final socket = await WebSocket.connect('ws://127.0.0.1:5414');
@@ -26,6 +27,8 @@ class SakaHandler {
               onResponse(json['content'] ?? "");
             case 'command':
               _handleCommand(json['command'], json['params']);
+            case 'finished':
+              onFinished();
           }
         },
         onDone: () => debugPrint('Connection closed'),
