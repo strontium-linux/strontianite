@@ -14,11 +14,11 @@ class _WallpapersNotifier extends Notifier<WallpaperModel> {
       return WallpaperModel.fromJson(jsonDecode(json));
     }
 
-    return WallpaperModel(url: '', online: false);
+    return WallpaperModel(url: '', online: false, custom: false);
   }
 
-  Future<void> updateWallpaper(String wallpaper, bool online) async {
-    state = WallpaperModel(url: wallpaper, online: online);
+  Future<void> updateWallpaper(String wallpaper, bool online, bool custom) async {
+    state = WallpaperModel(url: wallpaper, online: online, custom: custom);
     await ref
         .read(sharedPreferencesProvider)
         .setString('selected_wallpaper', jsonEncode(state.toJson()));

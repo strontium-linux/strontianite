@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,14 +69,16 @@ class _ClockPaneState extends ConsumerState<ClockPane> {
               ? null
               : DecorationImage(
                   image: wallpaper.online
-                      ? CachedNetworkImageProvider(
+                      ? wallpaper.custom 
+                      ? FileImage(File(wallpaper.url))
+                      : CachedNetworkImageProvider(
                           WallpapersHandler.buildOnlineWallpaperUrl(
                             wallpaper.url,
                           ),
                         )
                       : AssetImage(wallpaper.url),
                   fit: BoxFit.cover,
-                ),
+                ), 
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
